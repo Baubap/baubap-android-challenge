@@ -21,4 +21,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Baubap challenge"
 include(":app")
- 
+include(":data")
+include(":domain")
+include(":core")
