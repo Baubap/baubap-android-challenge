@@ -1,11 +1,13 @@
 package com.tech.data.remote
 
-import com.tech.data.remote.model.request.LoginRequest
-import com.tech.data.remote.model.request.RegisterRequest
-import com.tech.data.remote.model.response.LoginResponse
-import com.tech.data.remote.model.response.RegisterResponse
-import okhttp3.Response
+import com.tech.data.remote.dto.request.LoginRequest
+import com.tech.data.remote.dto.request.RegisterRequest
+import com.tech.data.remote.dto.response.LoginResponse
+import com.tech.data.remote.dto.response.RegisterResponse
+import com.tech.data.remote.dto.response.UserResponse
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 interface ApiService {
@@ -14,5 +16,8 @@ interface ApiService {
 
     @POST("api/login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
+
+    @GET("api/users")
+    suspend fun getUsers(): Response<UserResponse>
 
 }
