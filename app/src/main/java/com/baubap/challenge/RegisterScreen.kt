@@ -111,6 +111,14 @@ fun RegisterScreen(
             )
         }
 
+        if (state.errorMessage != null) {
+            Text(
+                text = "Error ${state.errorMessage} reintenta de nuevo",
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
         Button(
             onClick = {
                 if (password == confirmPassword) {

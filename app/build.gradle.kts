@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -9,6 +10,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
+        buildConfigField("String", "API_KEY", "\"${project.findProperty("REQRES_API_KEY") ?: ""}\"")
         applicationId = "com.baubap.challenge"
         minSdk = 24
         targetSdk = 36
@@ -32,6 +34,7 @@ android {
         jvmTarget = "17"
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 }
@@ -65,4 +68,11 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    //kotlinx-serialization
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit2.kotlinx.serialization.converter)
+
+    //Navigation
+    implementation(libs.androidx.navigation.compose)
 }
