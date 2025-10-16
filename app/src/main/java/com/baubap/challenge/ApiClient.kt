@@ -16,7 +16,6 @@ object ApiClient {
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
                 .addHeader("x-api-key", BuildConfig.API_KEY)
-                //.addHeader("x-api-key", "reqres-free-v1")
                 .build()
             chain.proceed(request)
         }
