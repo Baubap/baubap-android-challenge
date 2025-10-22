@@ -1,4 +1,4 @@
-package com.baubap.challenge.ui.theme
+package com.baubap.challenge.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 

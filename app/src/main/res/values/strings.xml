@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">Baubap challenge</string>
+
+    <!-- Login -->
+    <string name="login">Login</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login_loading">Iniciando sesión...</string>
+    <string name="login_registration">¿No tienes cuenta? Registrate</string>
+
+    <!-- Register -->
+    <string name="register_title">Registro</string>
+    <string name="confirm_password">Confirmar Password</string>
+    <string name="password_not_match">Las contraseñas no coinciden</string>
+    <string name="register_primary_button">Registrarse</string>
+    <string name="register_secondary_button">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Home -->
+    <string name="home_title">¡Bienvenido!</string>
+    <string name="user_information">Información del Usuario</string>
+    <string name="token">Token</string>
+    <string name="id">ID:</string>
+    <string name="log_out">Cerrar Sesión</string>
 </resources>
