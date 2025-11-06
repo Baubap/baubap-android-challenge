@@ -1,6 +1,5 @@
-package com.baubap.challenge
+package com.baubap.challenge.auth.presentation.login
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,33 +25,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.baubap.challenge.ui.theme.BaubapChallengeTheme
+import androidx.navigation.NavController
+import com.baubap.challenge.navigation.Route
+import org.koin.androidx.compose.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 @Composable
 fun LoginScreen(
-    onNavigateToRegister: () -> Unit,
-    onNavigateToHome: () -> Unit,
-    viewModel: AuthViewModel = viewModel()
+    navController: NavController,
+    viewModel: LoginViewModel = koinViewModel()
 ) {
-    var email = ""
-    var password = ""
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     val state by viewModel.collectAsState()
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
-            is AuthSideEffect.NavigateToHome -> {
-                onNavigateToHome()
+            is LoginSideEffect.NavigateToHome -> {
+                navController.navigate(Route.Home) {
+                    popUpTo(Route.Login) { inclusive = true }
+                }
             }
-
-            is AuthSideEffect.ShowError -> {
-                // Los errores ahora se muestran permanentemente en el estado
+            is LoginSideEffect.ShowError -> {
+                // Error is already shown in the UI via state.errorMessage
             }
         }
     }
@@ -73,6 +70,15 @@ fun LoginScreen(
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
+        // Error message
+        state.errorMessage?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
+
         OutlinedTextField(
             value = email,
             onValueChange = {
@@ -85,9 +91,20 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading
+                .padding(bottom = 8.dp),
+            enabled = !state.isLoading,
+            isError = state.emailError != null
         )
+        state.emailError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp)
+            )
+        }
 
         OutlinedTextField(
             value = password,
@@ -102,9 +119,20 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading
+                .padding(bottom = 8.dp),
+            enabled = !state.isLoading,
+            isError = state.passwordError != null
         )
+        state.passwordError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp)
+            )
+        }
 
         Button(
             onClick = {
@@ -112,13 +140,14 @@ fun LoginScreen(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank()
+                .padding(bottom = 16.dp, top = 8.dp),
+            enabled = !state.isLoading
         ) {
             if (state.isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Iniciando sesión...")
@@ -128,21 +157,12 @@ fun LoginScreen(
         }
 
         TextButton(
-            onClick = onNavigateToRegister,
+            onClick = {
+                navController.navigate(Route.Register)
+            },
             enabled = !state.isLoading
         ) {
             Text("¿No tienes cuenta? Registrate")
         }
-    }
-}
-
-@Preview
-@Composable
-fun LoginScreenPreview() {
-    BaubapChallengeTheme {
-        LoginScreen(
-            onNavigateToRegister = {},
-            onNavigateToHome = {},
-        )
     }
 }

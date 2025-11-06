@@ -1,9 +1,8 @@
-package com.baubap.challenge
+package com.baubap.challenge.auth.data
 
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
-import retrofit2.http.GET
 
 interface ApiService {
     @POST("api/register")

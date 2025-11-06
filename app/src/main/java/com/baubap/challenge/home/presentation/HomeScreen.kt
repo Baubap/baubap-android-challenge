@@ -1,4 +1,4 @@
-package com.baubap.challenge
+package com.baubap.challenge.home.presentation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -8,16 +8,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import com.baubap.challenge.auth.presentation.login.LoginViewModel
+import com.baubap.challenge.auth.presentation.register.RegisterViewModel
+import com.baubap.challenge.navigation.Route
+import org.koin.androidx.compose.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 
 @Composable
 fun HomeScreen(
-    onLogout: () -> Unit,
-    viewModel: AuthViewModel = viewModel()
+    navController: NavController,
+    registerViewModel: RegisterViewModel = koinViewModel(),
+    loginViewModel: LoginViewModel = koinViewModel()
 ) {
-    val state by viewModel.collectAsState()
+    val loginState by loginViewModel.collectAsState()
+    val registerState by registerViewModel.collectAsState()
+
+    val currentUser = loginState.user ?: registerState.user
 
     Column(
         modifier = Modifier
@@ -33,7 +40,7 @@ fun HomeScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        state.user?.let { user ->
+        currentUser?.let { user ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -71,8 +78,7 @@ fun HomeScreen(
 
         Button(
             onClick = {
-                viewModel.logout()
-                onLogout()
+                navController.navigate(Route.Home)
             },
             modifier = Modifier.fillMaxWidth()
         ) {

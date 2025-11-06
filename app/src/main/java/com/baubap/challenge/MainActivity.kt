@@ -7,9 +7,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.baubap.challenge.auth.presentation.login.LoginScreen
+import com.baubap.challenge.auth.presentation.register.RegisterScreen
+import com.baubap.challenge.home.presentation.HomeScreen
+import com.baubap.challenge.navigation.Route
 import com.baubap.challenge.ui.theme.BaubapChallengeTheme
 
 class MainActivity : ComponentActivity() {
@@ -30,31 +36,25 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AuthApp(
-    modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel = viewModel()
+    modifier: Modifier = Modifier
 ) {
-    var currentScreen = "login"
+    val navController = rememberNavController()
 
-    when (currentScreen) {
-        "login" -> {
-            LoginScreen(
-                onNavigateToRegister = { currentScreen = "register" },
-                onNavigateToHome = { currentScreen = "home" },
-                viewModel = authViewModel
-            )
+    NavHost(
+        navController = navController,
+        startDestination = Route.Login,
+        modifier = modifier
+    ) {
+        composable<Route.Home> {
+            HomeScreen(navController = navController)
         }
-        "register" -> {
-            RegisterScreen(
-                onNavigateToLogin = { currentScreen = "login" },
-                onNavigateToHome = { currentScreen = "home" },
-                viewModel = authViewModel
-            )
+
+        composable<Route.Register> {
+            RegisterScreen(navController = navController)
         }
-        "home" -> {
-            HomeScreen(
-                onLogout = { currentScreen = "login" },
-                viewModel = authViewModel
-            )
+
+        composable<Route.Login> {
+            LoginScreen(navController = navController)
         }
     }
 }

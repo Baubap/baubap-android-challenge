@@ -1,4 +1,4 @@
-package com.baubap.challenge
+package com.baubap.challenge.auth.presentation.register
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,31 +25,34 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.baubap.challenge.navigation.Route
+import org.koin.androidx.compose.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 @Composable
 fun RegisterScreen(
-    onNavigateToLogin: () -> Unit,
-    onNavigateToHome: () -> Unit,
-    viewModel: AuthViewModel = viewModel()
+    navController: NavController,
+    viewModel: RegisterViewModel = koinViewModel()
 ) {
-    var email by remember { mutableStateOf("eve.holt@reqres.in") }
-    var password by remember { mutableStateOf("pistol") }
-    var confirmPassword by remember { mutableStateOf("pistol") }
-    var showErrorSnackbar by remember { mutableStateOf(false) }
+    //Valid user to register:
+    //eve.holt@reqres.in - pistol
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
     val state by viewModel.collectAsState()
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
-            is AuthSideEffect.NavigateToHome -> {
-                onNavigateToHome()
+            is RegisterSideEffect.NavigateToHome -> {
+                navController.navigate(Route.Home) {
+                    popUpTo(Route.Register) { inclusive = true }
+                }
             }
-
-            is AuthSideEffect.ShowError -> {
-                showErrorSnackbar = true
+            is RegisterSideEffect.ShowError -> {
+                // Error is already shown in the UI via state.errorMessage
             }
         }
     }
@@ -62,11 +65,20 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Registro",
+            text = "Registrarse",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 32.dp)
         )
+
+        // Error message
+        state.errorMessage?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+        }
 
         OutlinedTextField(
             value = email,
@@ -75,9 +87,20 @@ fun RegisterScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading
+                .padding(bottom = 8.dp),
+            enabled = !state.isLoading,
+            isError = state.emailError != null
         )
+        state.emailError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp)
+            )
+        }
 
         OutlinedTextField(
             value = password,
@@ -87,9 +110,20 @@ fun RegisterScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading
+                .padding(bottom = 8.dp),
+            enabled = !state.isLoading,
+            isError = state.passwordError != null
         )
+        state.passwordError?.let { error ->
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp)
+            )
+        }
 
         OutlinedTextField(
             value = confirmPassword,
@@ -99,37 +133,35 @@ fun RegisterScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading
+                .padding(bottom = 8.dp),
+            enabled = !state.isLoading,
+            isError = state.confirmPasswordError != null
         )
-
-        if (password.isNotBlank() && confirmPassword.isNotBlank() && password != confirmPassword) {
+        state.confirmPasswordError?.let { error ->
             Text(
-                text = "Las contraseñas no coinciden",
+                text = error,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(bottom = 16.dp)
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 8.dp)
             )
         }
 
         Button(
             onClick = {
-                if (password == confirmPassword) {
-                    viewModel.register(email, password)
-                }
+                viewModel.register(email, password, confirmPassword)
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            enabled = !state.isLoading &&
-                    email.isNotBlank() &&
-                    password.isNotBlank() &&
-                    confirmPassword.isNotBlank() &&
-                    password == confirmPassword
+                .padding(bottom = 16.dp, top = 8.dp),
+            enabled = !state.isLoading
         ) {
             if (state.isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             } else {
                 Text("Registrarse")
@@ -137,11 +169,12 @@ fun RegisterScreen(
         }
 
         TextButton(
-            onClick = onNavigateToLogin,
+            onClick = {
+                navController.navigate(Route.Login)
+            },
             enabled = !state.isLoading
         ) {
             Text("¿Ya tienes cuenta? Inicia sesión")
         }
     }
-
 }
