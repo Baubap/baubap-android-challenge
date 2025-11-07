@@ -7,11 +7,13 @@ import com.baubap.challenge.auth.data.remote.ApiService
 import com.baubap.challenge.auth.data.remote.RemoteAuthDataSource
 import com.baubap.challenge.auth.data.repository.AuthRepositoryImpl
 import com.baubap.challenge.auth.domain.repository.AuthRepository
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.dsl.module
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 val dataModule = module {
     // OkHttp Client
@@ -31,7 +33,7 @@ val dataModule = module {
         Retrofit.Builder()
             .baseUrl("https://reqres.in/")
             .client(get())
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
             .build()
     }
 

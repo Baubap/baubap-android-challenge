@@ -6,7 +6,7 @@ import com.baubap.challenge.auth.data.remote.dto.LoginResponseDto
 import com.baubap.challenge.auth.data.remote.dto.RegisterRequestDto
 import com.baubap.challenge.auth.data.remote.dto.RegisterResponseDto
 import com.baubap.challenge.auth.domain.exception.AuthException
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import retrofit2.Response
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -38,7 +38,7 @@ class RemoteAuthDataSource(
         } else {
             val errorBody = response.errorBody()?.string()
             val errorMessage = try {
-                val errorResponse = Gson().fromJson(errorBody, ErrorResponseDto::class.java)
+                val errorResponse = Json.decodeFromString<ErrorResponseDto>(errorBody!!)
                 errorResponse.error
             } catch (e: Exception) {
                 when (response.code()) {

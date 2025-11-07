@@ -20,38 +20,38 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-##---------------Begin: proguard configuration for Gson  ----------
-# Gson uses generic type information stored in a class file when working with fields.
-# Proguard removes such information by default, so configure it to keep all of it.
--keepattributes Signature
+##---------------Begin: proguard configuration for kotlinx.serialization  ----------
+# Keep Serializable annotated classes and their fields
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
 
-# For using GSON @Expose annotation
--keepattributes *Annotation*
-
-# Gson specific classes
--dontwarn sun.misc.**
--keep class sun.misc.Unsafe { *; }
--keep class com.google.gson.stream.** { *; }
-
-# Application classes that will be serialized/deserialized over Gson
--keep class com.baubap.challenge.auth.data.remote.dto.** { <fields>; }
--keepclassmembers class com.baubap.challenge.auth.data.remote.dto.** {
-    <init>();
+# Keep @Serializable classes
+-keep,allowobfuscation @kotlinx.serialization.Serializable class **
+-keepclassmembers @kotlinx.serialization.Serializable class ** {
+    <fields>;
 }
 
-# Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
-# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
--keep class * extends com.google.gson.TypeAdapter
--keep class * implements com.google.gson.TypeAdapterFactory
--keep class * implements com.google.gson.JsonSerializer
--keep class * implements com.google.gson.JsonDeserializer
+# Keep application DTOs
+-keep class com.baubap.challenge.auth.data.remote.dto.** { *; }
 
-# Prevent R8 from leaving Data object members always null
--keepclassmembers,allowobfuscation class * {
-  @com.google.gson.annotations.SerializedName <fields>;
+# Keep serializers for all @Serializable classes
+-keep class **$$serializer {
+    <fields>;
+}
+-keepclassmembers class ** {
+    *** Companion;
+}
+-keepclasseswithmembers class ** {
+    kotlinx.serialization.KSerializer serializer(...);
 }
 
-##---------------End: proguard configuration for Gson  ----------
+# Keep kotlinx.serialization runtime classes
+-keep class kotlinx.serialization.** { *; }
+-keepclassmembers class kotlinx.serialization.** {
+    <methods>;
+}
+
+##---------------End: proguard configuration for kotlinx.serialization  ----------
 
 ##---------------Begin: proguard configuration for Retrofit  ----------
 # Retrofit does reflection on generic parameters. InnerClasses is required to use Signature and
