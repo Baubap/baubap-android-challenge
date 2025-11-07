@@ -1,6 +1,6 @@
 package com.baubap.challenge
 
-import com.baubap.challenge.auth.data.ApiService
+import com.baubap.challenge.auth.data.remote.ApiService
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient

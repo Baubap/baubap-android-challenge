@@ -26,7 +26,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.baubap.challenge.navigation.Route
+import com.baubap.challenge.navigation.Routes
 import org.koin.androidx.compose.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -47,8 +47,8 @@ fun RegisterScreen(
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is RegisterSideEffect.NavigateToHome -> {
-                navController.navigate(Route.Home) {
-                    popUpTo(Route.Register) { inclusive = true }
+                navController.navigate(Routes.home(sideEffect.user)) {
+                    popUpTo(Routes.REGISTER) { inclusive = true }
                 }
             }
             is RegisterSideEffect.ShowError -> {
@@ -170,7 +170,7 @@ fun RegisterScreen(
 
         TextButton(
             onClick = {
-                navController.navigate(Route.Login)
+                navController.navigate(Routes.LOGIN)
             },
             enabled = !state.isLoading
         ) {

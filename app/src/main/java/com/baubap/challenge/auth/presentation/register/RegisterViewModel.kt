@@ -20,7 +20,7 @@ data class RegisterState(
 )
 
 sealed class RegisterSideEffect {
-    object NavigateToHome : RegisterSideEffect()
+    data class NavigateToHome(val user: User) : RegisterSideEffect()
     data class ShowError(val message: String) : RegisterSideEffect()
 }
 
@@ -71,7 +71,7 @@ class RegisterViewModel(
                         errorMessage = null
                     )
                 }
-                postSideEffect(RegisterSideEffect.NavigateToHome)
+                postSideEffect(RegisterSideEffect.NavigateToHome(result.data))
             }
             is AuthResult.Error -> {
                 val errorMessage = when (val exception = result.exception) {

@@ -1,31 +1,28 @@
 package com.baubap.challenge.home.presentation
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.baubap.challenge.auth.presentation.login.LoginViewModel
-import com.baubap.challenge.auth.presentation.register.RegisterViewModel
-import com.baubap.challenge.navigation.Route
-import org.koin.androidx.compose.koinViewModel
-import org.orbitmvi.orbit.compose.collectAsState
+import com.baubap.challenge.auth.domain.model.User
+import com.baubap.challenge.navigation.Routes
 
 @Composable
 fun HomeScreen(
     navController: NavController,
-    registerViewModel: RegisterViewModel = koinViewModel(),
-    loginViewModel: LoginViewModel = koinViewModel()
+    user: User?
 ) {
-    val loginState by loginViewModel.collectAsState()
-    val registerState by registerViewModel.collectAsState()
-
-    val currentUser = loginState.user ?: registerState.user
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -40,45 +37,45 @@ fun HomeScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        currentUser?.let { user ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 32.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Text(
-                        text = "Información del Usuario",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
+                Text(
+                    text = "Información del Usuario",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
 
+                Text(
+                    text = "Email: ${user?.email}",
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+
+                Text(
+                    text = "Token: ${user?.token?.take(20)}...",
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+
+                user?.id?.let { id ->
                     Text(
-                        text = "Email: ${user.email}",
+                        text = "ID: $id",
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
-
-                    Text(
-                        text = "Token: ${user.token.take(20)}...",
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-
-                    user.id?.let { id ->
-                        Text(
-                            text = "ID: $id",
-                            modifier = Modifier.padding(bottom = 4.dp)
-                        )
-                    }
                 }
             }
         }
 
         Button(
             onClick = {
-                navController.navigate(Route.Home)
+                navController.navigate(Routes.LOGIN) {
+                    popUpTo(Routes.HOME) { inclusive = true }
+                }
             },
             modifier = Modifier.fillMaxWidth()
         ) {

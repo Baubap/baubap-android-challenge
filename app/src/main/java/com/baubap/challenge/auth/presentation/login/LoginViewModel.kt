@@ -19,7 +19,7 @@ data class LoginState(
 )
 
 sealed class LoginSideEffect {
-    object NavigateToHome : LoginSideEffect()
+    data class NavigateToHome(val user: User) : LoginSideEffect()
     data class ShowError(val message: String) : LoginSideEffect()
 }
 
@@ -67,7 +67,7 @@ class LoginViewModel(
                         errorMessage = null
                     )
                 }
-                postSideEffect(LoginSideEffect.NavigateToHome)
+                postSideEffect(LoginSideEffect.NavigateToHome(result.data))
             }
             is AuthResult.Error -> {
                 val errorMessage = when (val exception = result.exception) {
